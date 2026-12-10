@@ -4,7 +4,7 @@ title: AI Live Caption — Privacy Policy
 
 # AI Live Caption — Privacy Policy
 
-**Effective date:** 2026-11-18
+**Effective date:** 2026-12-10
 
 **App:** AI Live Caption (Android, package `com.fair.aitranslator`; iPhone, bundle ID `com.yishiba.ailivecaption`)
 
@@ -63,9 +63,10 @@ This data contains **no audio and no caption text**. See [Firebase's privacy inf
 The iPhone app uses Apple's own on-device frameworks and **collects no data at all**:
 
 - **Audio:** the app listens only through the microphone, and only while captions are running. Speech is turned into text on your iPhone by Apple's on-device speech recognition. Audio is never recorded, saved or sent anywhere.
-- **Translation and read-aloud:** done on your iPhone by Apple's Translation framework and the system voices. Caption text is not sent to us or to any server.
+- **Translation and read-aloud:** done on your iPhone by Apple's Translation framework and the system voices. The app processes caption text locally and does not send it to us or to a cloud translation service.
 - **Downloads:** the speech assets, translation languages and voices are downloaded and managed by iOS itself from Apple, when you choose a language (the app explains each download first). The app makes no internet connections of its own.
-- **Caption history:** up to 500 recent captions, stored only on your iPhone. You can clear it in the app; deleting the app deletes it.
+- **Caption history:** Starting in version 1.0.3, the app saves original captions and any translations by recording session in its private storage on your iPhone. Earlier captions remain available under “Earlier records”. You can clear your caption history in the app. Deleting the app removes its local copy.
+- **iCloud Backup:** If iCloud Backup is enabled for this app, iOS may include caption history in your device backup and restore it when you restore that backup. Apple manages these backups under your iCloud settings. We have no access to them. You can manage what this app backs up in the iCloud Backup settings on your iPhone.
 - **Purchases:** handled entirely by Apple. We never see your payment details or Apple Account. To keep the free minutes from resetting, how much of them you have used is stored in your iPhone's keychain, on the device only.
 - **No crash reporting, analytics or advertising SDKs** are included. If you choose to share crash data with developers in iOS settings, Apple provides it to us under Apple's privacy policy, without audio or captions.
 - **Permission:** Microphone, to caption the speech around you.
@@ -92,7 +93,7 @@ Questions: chuishuipeng+ailivecaption@gmail.com
 
 # AI 实时字幕 — 隐私政策
 
-**生效日期：** 2026-11-18
+**生效日期：** 2026-12-10
 
 **应用：** AI 实时字幕（Android，包名 `com.fair.aitranslator`；iPhone，Bundle ID `com.yishiba.ailivecaption`）
 
@@ -149,9 +150,10 @@ AI 实时字幕把手机里播放的或身边的语音实时转成字幕和译�
 iPhone 版使用苹果自带的本机框架，**不收集任何数据**：
 
 - **音频：** 只通过麦克风收听，且只在字幕运行期间。由苹果的离线语音识别在 iPhone 上转成文字，不录音保存，也不发送到任何地方。
-- **翻译与朗读：** 由苹果的翻译框架和系统语音在 iPhone 上完成，字幕文字不会发送给我们或任何服务器。
+- **翻译与朗读：** 由苹果的翻译框架和系统语音在 iPhone 上完成，应用在本机处理字幕文字，不会把字幕发送给我们或云端翻译服务。
 - **下载：** 语音识别资源、翻译语言包和朗读语音，由 iOS 系统在你选择语言时从苹果下载和管理（每次下载前应用都会先说明）。应用本身不进行任何联网。
-- **字幕记录：** 最近的字幕最多 500 条，只保存在你的 iPhone 上，可在应用内清空，删除应用会一并删除。
+- **字幕记录：** 从 1.0.3 起，应用将原文字幕和已有译文按录制场次保存到 iPhone 上的应用私有存储。此前的字幕仍可在「旧记录」中查看。你可以在应用内清空字幕记录。删除应用会移除本机保存的副本。
+- **iCloud 云备份：** 如果你为此应用启用了 iCloud 云备份，iOS 可能会将字幕记录纳入设备备份，并在你恢复该备份时恢复这些记录。备份由苹果根据你的 iCloud 设置管理，我们无法访问。你可以在 iPhone 的 iCloud 云备份设置中管理此应用的备份。
 - **购买：** 完全由苹果处理，我们看不到你的支付信息或 Apple 账户。为避免免费时长被重置，已用的免费时长记在 iPhone 的钥匙串中，只存在本机。
 - **不含任何崩溃收集、统计或广告 SDK。** 如果你在 iOS 设置中选择与开发者共享分析数据，苹果会按其隐私政策把崩溃信息提供给我们，其中不含音频和字幕。
 - **权限：** 麦克风，用于为身边的语音生成字幕。
