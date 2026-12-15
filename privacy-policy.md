@@ -4,11 +4,11 @@ title: AI Live Caption — Privacy Policy
 
 # AI Live Caption — Privacy Policy
 
-**Effective date:** 2026-12-10
+**Effective date:** 2026-12-15
 
 **App:** AI Live Caption (Android, package `com.fair.aitranslator`; iPhone, bundle ID `com.yishiba.ailivecaption`)
 
-**Developer:** Yishiba · Contact: chuishuipeng+ailivecaption@gmail.com
+**Store developer names:** xiaeke (Google Play), Yishiba (App Store) · Contact: chuishuipeng+ailivecaption@gmail.com
 
 [中文版本见下方](#中文版)
 
@@ -29,7 +29,11 @@ AI Live Caption turns speech, whether it plays on your phone or happens around y
 
 ## 3. Network connections
 
-The app uses the internet only to:
+Google Play processes in-app purchases. The app queries Play and saves access status, pass expiry and purchase identifiers locally to avoid counting a purchase twice. We do not receive card details. Android may back up app preferences, including access status. Caption history is excluded from the app’s Android backup rules.
+
+[ML Kit](https://developers.google.com/ml-kit/android-data-disclosure) sends technical and usage information to Google for diagnostics and usage analysis, including device and app information, installation identifiers and the selected source and target languages. This does not include the text being translated.
+
+Other network uses include:
 
 - **Download speech models** the first time a language needs them: from Hugging Face (`huggingface.co`, or the mirror `hf-mirror.com` if that fails) and, for the voice-activity model, from GitHub (`github.com` release files);
 - **Download translation models** through Google ML Kit (Google servers);
@@ -93,11 +97,11 @@ Questions: chuishuipeng+ailivecaption@gmail.com
 
 # AI 实时字幕 — 隐私政策
 
-**生效日期：** 2026-12-10
+**生效日期：** 2026-12-15
 
 **应用：** AI 实时字幕（Android，包名 `com.fair.aitranslator`；iPhone，Bundle ID `com.yishiba.ailivecaption`）
 
-**开发者：** Yishiba · 联系方式：chuishuipeng+ailivecaption@gmail.com
+**商店开发者名称：** xiaeke（Google Play）、Yishiba（App Store） · 联系方式：chuishuipeng+ailivecaption@gmail.com
 
 AI 实时字幕把手机里播放的或身边的语音实时转成字幕和译文，设计上**尽可能在手机本地完成**。本政策说明应用会处理哪些信息、为什么。第 1–5 节说明的是 Android 版；iPhone 版有几处不同，见[第 6 节](#6-iphone-版)。
 
@@ -116,7 +120,11 @@ AI 实时字幕把手机里播放的或身边的语音实时转成字幕和译�
 
 ## 3. 网络连接
 
-应用只在以下情况联网：
+应用内购买由 Google Play 处理。应用向 Play 查询购买状态，在本机保存权益、通行证到期时间和购买标识，防止重复发放。我们不会收到银行卡资料。Android 可能备份含权益状态的应用偏好设置，应用的 Android 备份规则已排除字幕记录。
+
+[ML Kit](https://developers.google.com/ml-kit/android-data-disclosure) 会将技术和使用信息发送给 Google，用于诊断和使用情况分析，包括设备与应用信息、安装标识以及所选的源语言和目标语言，不含待翻译文本。
+
+其他联网用途包括以下几项。
 
 - 某种语言首次使用时**下载语音识别模型**：来自 Hugging Face（`huggingface.co`，失败时使用镜像 `hf-mirror.com`），语音活动检测模型来自 GitHub（`github.com` 发布文件）；
 - 通过 Google ML Kit（Google 服务器）**下载翻译模型**；
