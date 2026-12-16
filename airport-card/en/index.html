@@ -157,7 +157,7 @@ details p{max-width:75ch;margin-bottom:16px;font-size:16px}
  <div class="intro">
   <div class="kicker">AI Live Caption &amp; Translate</div>
   <h2 id="question"></h2><p id="why"></p>
-  <a id="store" href="https://apps.apple.com/app/apple-store/id6836245431?pt=124528264&amp;ct=web_airport_card&amp;mt=8" target="_blank" rel="noopener noreferrer"></a>
+  <a id="store" href="https://apps.apple.com/app/apple-store/id6836245431?pt=124528264&amp;ct=airport_card_en&amp;mt=8" target="_blank" rel="noopener noreferrer"></a>
   <p id="fine"></p>
  </div>
  <div class="stage">
@@ -678,7 +678,11 @@ watch.onclick=()=>{
  stopDemo();playDemo();
 };
 $('spoken').onchange=()=>{draw();setupDemo()};
+const campaigns={'zh-Hans':'airport_card_zh',en:'airport_card_en',ja:'airport_card_ja',ko:'airport_card_ko','zh-Hant':'airport_card_tw'};
 function switchLanguage(index){
+ const storeUrl=new URL($('store').href);
+ storeUrl.searchParams.set('ct',campaigns[codes[index]]);
+ $('store').href=storeUrl.href;
  lang=index;
  document.title=pages[lang].title;
  document.querySelector('meta[name=description]').content=pages[lang].description;
