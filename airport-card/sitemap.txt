@@ -1,0 +1,5 @@
+https://yishiba.github.io/ai-live-caption/airport-card/
+https://yishiba.github.io/ai-live-caption/airport-card/en/
+https://yishiba.github.io/ai-live-caption/airport-card/ja/
+https://yishiba.github.io/ai-live-caption/airport-card/ko/
+https://yishiba.github.io/ai-live-caption/airport-card/zh-hant/
