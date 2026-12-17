@@ -151,6 +151,7 @@ details p{max-width:75ch;margin-bottom:16px;font-size:16px}
 <aside id="preview" tabindex="-1"><div class="row"><h2 id="live"></h2><button id="big"></button></div>
 <canvas id="card" role="img"></canvas>
 <div class="actions"><button class="save" id="save"></button><button id="print"></button></div>
+<div id="pickupPrint" hidden><button id="largePrint" aria-describedby="foldTip"></button><p id="foldTip"></p></div>
 <p id="hint"></p>
 </aside></div>
 <section id="story" hidden aria-labelledby="question" tabindex="-1">
@@ -728,5 +729,174 @@ $('share').onclick=async()=>{
 };
 $('print').onclick=()=>{ready=true;updateStory();window.print()};
 render();
+</script>
+<script>
+(() => {
+'use strict';
+const copy = {
+ "zh-Hans":{"action":"大字黑白版 · A4 打印","tip":"一张纸印两份，剪下对折，电话朝外。","back":"背面","guide":"找不到接机人时，请把正面给机场工作人员看。","phone":"接机电话","place":"见面地点","intro":"我说普通话。","reverse":"我说英语。","call":"请帮我给接机人打电话。","wait":"请写下我该在哪里等候。","thanks":"谢谢您！","cut":"沿虚线剪下，沿中间点线对折，电话朝外。","note":"电话请加国家区号，地点请写航站楼、楼层和出口。"},
+ "en":{"action":"Large print · B&W A4","tip":"Two copies per sheet. Cut and fold with the phone number facing out.","back":"Back","guide":"If you can’t find your ride, show the front to airport staff.","cut":"Cut along the dashes. Fold on the dots with the phone number facing out.","note":"Include the country code, terminal, level and exit."},
+ "ja":{"action":"大きな文字で白黒印刷（A4）","tip":"1枚に2部。切り取って電話番号が表になるように折ります。","back":"裏面","guide":"迎えの人が見つからないときは、表面を空港職員に見せてください。","phone":"連絡先電話番号","place":"待ち合わせ場所","intro":"日本語を話します。","reverse":"英語を話します。","call":"迎えの人に電話してください。","wait":"待つ場所を書いてください。","thanks":"ありがとうございます。","cut":"破線で切り取り、電話番号を表にして中央の点線で折ります。","note":"国番号、ターミナル、階、出口を記入してください。"},
+ "ko":{"action":"큰 글씨 흑백 인쇄 (A4)","tip":"한 장에 두 부가 인쇄됩니다. 잘라서 전화번호가 밖으로 보이게 접으세요.","back":"뒷면","guide":"마중 나온 분을 찾지 못하면 앞면을 공항 직원에게 보여 주세요.","phone":"마중 나온 분 전화번호","place":"만날 장소","intro":"한국어를 합니다.","reverse":"영어를 합니다.","call":"마중 나온 분께 전화해 주세요.","wait":"어디서 기다리면 될지 적어 주세요.","thanks":"감사합니다!","cut":"긴 점선을 따라 자르고 전화번호가 보이게 가운데 점선을 따라 접으세요.","note":"국가번호와 터미널, 층, 출구를 적어 주세요."},
+ "zh-Hant":{"action":"大字黑白版 · A4 列印","tip":"一張印兩份，剪下對摺，電話朝外。","back":"背面","guide":"找不到接機人時，請把正面給機場人員看。","phone":"接機電話","place":"見面地點","intro":"我說華語。","reverse":"我說英語。","call":"請幫我打電話給接機人。","wait":"請寫下我該在哪裡等候。","thanks":"謝謝您！","cut":"沿虛線剪下，沿中間點線對摺，電話朝外。","note":"電話請加國碼，地點請寫航廈、樓層和出口。"}
+};
+const panel = $('pickupPrint');
+const sheet = document.createElement('canvas');
+sheet.id = 'pickupSheet';
+document.body.append(sheet);
+const style = document.createElement('style');
+style.textContent = `
+ #pickupPrint {margin-top:10px}
+ #largePrint {width:100%;background:white;color:#103f40;border:1.5px solid #103f40;border-radius:12px;font-size:16px;padding:9px}
+ #largePrint:hover {background:#f4fbf8}
+ #foldTip {margin:5px 0 0}
+ #pickupSheet {display:none}
+ @media print {
+  body.print-pickup > :not(#pickupSheet) {display:none!important}
+  body.print-pickup #pickupSheet {display:block;width:100%;height:auto;max-height:296mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ }`;
+document.head.append(style);
+// Keep the original @page margins for regular A4 and Ctrl+P.
+const pageStyle = document.createElement('style');
+pageStyle.textContent = '@page { size:A4 portrait; margin:0 }';
+
+function updatePrintOption(){
+ panel.hidden = scenes[active][0] !== 'pickup';
+ const ui = copy[codes[lang]];
+ $('largePrint').innerHTML = icon('print');
+ $('largePrint').append(ui.action);
+ $('foldTip').textContent = ui.tip;
+}
+updatePrintOption();
+$('options').addEventListener('click',updatePrintOption);
+$('lang').addEventListener('change',updatePrintOption);
+window.addEventListener('popstate',updatePrintOption);
+
+// Millimetre coordinates, 12 pixels/mm (about 305 dpi). Only render on demand.
+function drawSheet(){
+ const ui = copy[codes[lang]], native = lang === 1 ? copy['zh-Hans'] : ui;
+ const reverse = $('spoken').value === '1';
+ const contact = $('contact').value.trim(), phone = $('tel').value.trim(), place = $('place').value.trim();
+ sheet.width = 210*12;
+ sheet.height = 296*12;
+ const ctx = sheet.getContext('2d');
+ ctx.scale(12,12);
+ ctx.fillStyle = '#fff';
+ ctx.fillRect(0,0,210,296);
+ ctx.fillStyle = '#000';
+ ctx.textBaseline = 'middle';
+ const family = 'Arial,"'+['PingFang SC','PingFang SC','Hiragino Sans','Apple SD Gothic Neo','PingFang TC'][lang]+'",sans-serif';
+ function line(x,y,x2,y2,width=.35,dash=[]){
+  ctx.setLineDash(dash);
+  ctx.lineWidth=width;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.setLineDash([]);
+ }
+ // Keep words together when possible. Split unbroken strings by grapheme, never truncate.
+ const segmenter = typeof Intl.Segmenter==='function' ? new Intl.Segmenter(codes[lang]) : null;
+ function wrap(text,width){
+  const rows=[];
+  let row='';
+  for(const word of text.split(/(\s+)/)){
+   if(word.includes('\n')){if(row.trim())rows.push(row.trim());row='';continue}
+   if(!row && !word.trim())continue;
+   if(ctx.measureText(row+word).width<=width){row+=word;continue}
+   if(row.trim())rows.push(row.trimEnd());
+   row='';
+   if(!word.trim())continue;
+   const parts = segmenter ? Array.from(segmenter.segment(word),s=>s.segment) : Array.from(word);
+   for(const ch of parts){
+    if(row && ctx.measureText(row+ch).width>width){rows.push(row);row=''}
+    row+=ch;
+   }
+  }
+  if(row.trim())rows.push(row.trimEnd());
+  return rows;
+ }
+ function label(text,x,y,w,h,pt,bold=true,center=false){
+  if(!text)return;
+  let rows,step;
+  for(;;pt-=.5){
+   const mm = pt*25.4/72;
+   ctx.font=(bold?'700 ':'400 ')+mm+'px '+family;
+   step=mm*1.13;
+   rows=wrap(text,w);
+   if(step*rows.length<=h || pt<=7)break;
+  }
+  ctx.textAlign=center?'center':'left';
+  rows.forEach((row,i)=>ctx.fillText(row,x+(center?w/2:0),y+h/2+(i-(rows.length-1)/2)*step,w));
+ }
+ function pair(en,other,x,y,h){
+  label(reverse?other:en.replace(' where','\nwhere'),x,y,85,h,19);
+  label(reverse?en:other,x,y+h,85,10,17,false);
+ }
+ function box(y,h,title,en,value,size){
+  ctx.lineWidth=.62;
+  ctx.strokeRect(110,y,85,h);
+  ctx.fillRect(110,y,85,10.5);
+  ctx.fillStyle='#fff';
+  label(title,112,y,40,10.5,18);
+  label(en,152,y,42,10.5,14,true,true);
+  ctx.fillStyle='#000';
+  if(value)label(value,112,y+11,81,h-12,size);
+  else if(h>30)line(112,y+23,193,y+23,.23);
+ }
+ function card(y){
+  ctx.save();ctx.translate(0,y);
+  ctx.setLineDash([1.8,1]);ctx.lineWidth=.32;ctx.strokeRect(10,0,190,124);ctx.setLineDash([]);
+  line(105,0,105,124,.3,[.38,1]);
+  ctx.save();ctx.translate(15,3);ctx.scale(.45,.45);
+  ctx.lineWidth=1.8;ctx.lineJoin='round';ctx.stroke(new Path2D(paths.plane));ctx.restore();
+  label(pick(['机场求助卡','Airport help card']),28,2,56,13,20);
+  label(ui.back,85,2,15,13,14,false,true);
+  line(15,17,100,17,.55);
+  const guide = ui.guide.replace(/，|、/,'$&\n');
+  label(guide,15,18,85,21,lang===2?14:17);
+  line(15,40,100,40);
+  const spoken = reverse?'I speak English.':local('I speak Mandarin. I need help, please.').split('.')[0]+'.';
+  const spokenLocal = reverse?native.reverse:native.intro;
+  label(reverse?spokenLocal:spoken,15,42,85,9,18);
+  label(reverse?spoken:spokenLocal,15,51,85,8,15,false);
+  pair('Please write down where I should wait.',native.wait,15,60,16);
+  line(15,96,100,96);line(15,110,100,110);
+  label(native.thanks,15,111,54,12,lang===2?13:15,false);
+  label('Thank you!',69,111,31,12,15);
+  pair('Please call the person picking me up.',native.call,110,2,18);
+  box(32,26,native.phone,'PHONE',phone,20);
+  label(local(fields.contact[0]),110,59,40,9,16);
+  label('CONTACT NAME',151,59,44,9,13,true,true);
+  label(contact,110,68,85,14,17);
+  line(110,82,195,82);
+  box(85,34,native.place,'MEETING POINT',place,17);
+  ctx.restore();
+ }
+ label(ui.cut,10,6,154,10,13,false);
+ label('A4   /   100%',166,6,34,10,12,true,true);
+ card(17);
+ label(ui.note,10,142,190,13,14,false,true);
+ card(156);
+ label($('hint').textContent,10,281,190,10,13,false,true);
+}
+function finish(){
+ document.body.classList.remove('print-pickup');
+ pageStyle.remove();
+ sheet.width=0;
+}
+window.addEventListener('afterprint',finish);
+// Some mobile print dialogs omit afterprint. Never reuse an old sheet after edits.
+for(const event of ['input','change','click']){
+ document.addEventListener(event,()=>{if(pageStyle.isConnected)finish()},true);
+}
+window.addEventListener('popstate',finish);
+
+$('largePrint').onclick=()=>{
+ if(scenes[active][0]!=='pickup')return;
+ ready=true;updateStory();
+ drawSheet();
+ document.head.append(pageStyle);
+ document.body.classList.add('print-pickup');
+ try{window.print()}catch(error){finish();throw error}
+};
+})();
 </script>
 </body></html>
